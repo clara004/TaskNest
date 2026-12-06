@@ -72,6 +72,12 @@ College coursework is fast-paced, multi-disciplinary, and deadline-driven. Tradi
 - **Default Priority Configuration:** Configurable default priority (`Low`, `Medium`, `High`) for new tasks.
 - **Dynamic Dark & Light Mode:** Theme switcher supporting `System`, `Light`, and `Dark` modes. Changes synchronize instantly across Compose and XML screens via `AppCompatDelegate`.
 
+### 7. TaskNest AI Assistant (Phase 2)
+- **Gemini through Firebase AI Logic:** A Compose assistant uses a multi-turn model session and model-selected function calls to work with the local task database.
+- **Task tools:** List pending/completed/all tasks, search titles and subjects, create a task, mark a task complete or pending, and summarize workload.
+- **Guardrails:** Tool arguments are validated; only these allowlisted operations are available; deletion is not exposed; tool execution is limited to five rounds per request.
+- **Privacy:** The assistant sends the user's prompt and task fields needed for the requested operation to Gemini. TaskNest does not send the display name or unrelated settings.
+
 ---
 
 ## 🛠 Architecture & Technical Stack
@@ -187,6 +193,22 @@ TaskNest/
      ```bash
      ./gradlew installDebug
      ```
+
+### Configure the AI Assistant
+The assistant is disabled until connected to Firebase AI Logic. Firebase's app identifiers are client configuration (not an LLM API secret); keep them in the ignored `local.properties` file:
+
+```properties
+firebase.apiKey=YOUR_FIREBASE_WEB_API_KEY
+firebase.appId=YOUR_ANDROID_FIREBASE_APP_ID
+firebase.projectId=YOUR_FIREBASE_PROJECT_ID
+```
+
+To enable it:
+1. In Firebase Console, register the Android app with package ID `com.example.tasknest`, open **AI Services > AI Logic**, enable the Gemini Developer API, and copy the three Firebase app configuration values into `local.properties`.
+2. Rebuild and launch a debug build. App Check uses its debug provider; copy the debug token from Logcat into the app's debug-token allowlist in Firebase Console.
+3. Open the **Assistant** tab and try: “Show my pending tasks”, “What is my workload?”, or “Create a high priority Biology task due 2027-01-16 called Read chapter 4.” The current model is `gemini-3.8-flash`.
+
+For release builds, register and configure Play Integrity for Firebase App Check. No Gemini Developer API key is embedded in this app. Live model/API calls require the Firebase project configuration and network access; local unit tests cover the application tool executor without calling Gemini.
 
 ---
 

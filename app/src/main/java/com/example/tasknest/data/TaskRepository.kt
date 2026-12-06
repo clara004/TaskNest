@@ -2,10 +2,17 @@
 package com.example.tasknest.data
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+
+interface TaskAgentDataSource {
+    suspend fun getTasksForAgent(): List<TaskEntity>
+    suspend fun createTaskForAgent(task: TaskEntity): Long
+    suspend fun setTaskCompletionForAgent(taskId: Long, completed: Boolean)
+}
 
 class TaskRepository(
     private val taskDao: TaskDao
-) {
+) : TaskAgentDataSource {
     val allTasks: Flow<List<TaskEntity>> =
         taskDao.getAllTasks()
 
@@ -36,5 +43,13 @@ class TaskRepository(
 
     suspend fun deleteAllTasks() {
         taskDao.deleteAllTasks()
+    }
+
+    override suspend fun getTasksForAgent(): List<TaskEntity> = taskDao.getAllTasks().first()
+
+    override suspend fun createTaskForAgent(task: TaskEntity): Long = insertTask(task)
+
+    override suspend fun setTaskCompletionForAgent(taskId: Long, completed: Boolean) {
+        taskDao.setTaskCompleted(taskId, completed)
     }
 }

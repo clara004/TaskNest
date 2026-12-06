@@ -66,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.example.tasknest.settings.UserPreferences
+import com.example.tasknest.agent.AgentScreen
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -150,6 +151,12 @@ class MainActivity : ComponentActivity() {
                                     icon = { Text("⚙️") },
                                     label = { Text("Settings") }
                                 )
+                                NavigationBarItem(
+                                    selected = selectedTab == "Assistant",
+                                    onClick = { selectedTab = "Assistant" },
+                                    icon = { Text("✨") },
+                                    label = { Text("Assistant") }
+                                )
                             }
                         }
                     }
@@ -199,6 +206,8 @@ class MainActivity : ComponentActivity() {
                                 "Settings" -> {
                                     SettingsScreen(prefs)
                                 }
+
+                                "Assistant" -> AgentScreen(repository)
                             }
                         }
                     }
