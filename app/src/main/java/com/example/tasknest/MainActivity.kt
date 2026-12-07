@@ -67,6 +67,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.example.tasknest.settings.UserPreferences
 import com.example.tasknest.agent.AgentScreen
+import com.example.tasknest.agent.AgentChatState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -94,6 +95,7 @@ class MainActivity : ComponentActivity() {
                 colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()
             ) {
                 var selectedTab by remember { mutableStateOf("Dashboard") }
+                val agentChat = remember { AgentChatState() }
                 var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
 
                 BackHandler(enabled = selectedTask != null || selectedTab != "Dashboard") {
@@ -207,7 +209,7 @@ class MainActivity : ComponentActivity() {
                                     SettingsScreen(prefs)
                                 }
 
-                                "Assistant" -> AgentScreen(repository)
+                                "Assistant" -> AgentScreen(repository, agentChat)
                             }
                         }
                     }

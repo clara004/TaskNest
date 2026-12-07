@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,24 +35,62 @@ import androidx.compose.ui.unit.dp
 import com.example.tasknest.BuildConfig
 import com.example.tasknest.data.TaskRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-private data class AgentMessage(val text: String, val fromUser: Boolean)
+data class AgentMessage(val text: String, val fromUser: Boolean)
+
+/** Holds the assistant chat so it survives switching tabs. Create it once in MainActivity. */
+class AgentChatState {
+    val messages = mutableStateListOf(AgentMessage(
+        "Hi! I can search your tasks, summarize your workload, create tasks, and update completion. What would you like to do?", false
+    ))
+    var input by mutableStateOf("")
+    var isLoading by mutableStateOf(false)
+    var error by mutableStateOf<String?>(null)
+    var service: TaskAgentService? = null
+
+    // Not tied to the screen, so a reply still arrives if you switch tabs while waiting.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    fun send(prompt: String) {
+        val activeService = service ?: return
+        input = ""
+        error = null
+        messages.add(AgentMessage(prompt, true))
+        isLoading = true
+        scope.launch {
+            try {
+                messages.add(AgentMessage(activeService.sendMessage(prompt), false))
+            } catch (timeout: AgentRequestTimeoutException) {
+                error = timeout.message
+            } catch (failure: AgentRequestFailureException) {
+                error = failure.message ?: "The assistant request failed. Check your connection and try again."
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                error = "The assistant request failed. Check your connection and try again."
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+}
 
 @Composable
-fun AgentScreen(repository: TaskRepository) {
+fun AgentScreen(repository: TaskRepository, chat: AgentChatState) {
     val configured = BuildConfig.FIREBASE_API_KEY.isNotBlank() &&
-        BuildConfig.FIREBASE_APP_ID.isNotBlank() && BuildConfig.FIREBASE_PROJECT_ID.isNotBlank()
-    val service = remember(repository, configured) {
-        if (configured) runCatching { TaskAgentService(TaskAgentTools(repository)) }.getOrNull() else null
+            BuildConfig.FIREBASE_APP_ID.isNotBlank() && BuildConfig.FIREBASE_PROJECT_ID.isNotBlank()
+    val service = remember(chat, repository, configured) {
+        chat.service ?: (if (configured) runCatching { TaskAgentService(TaskAgentTools(repository)) }.getOrNull() else null)
+            .also { chat.service = it }
     }
-    val messages = remember { mutableStateListOf(AgentMessage(
-        "Hi! I can search your tasks, summarize your workload, create tasks, and update completion. What would you like to do?", false
-    )) }
-    var input by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
+    val messages = chat.messages
+    val input = chat.input
+    val isLoading = chat.isLoading
+    val error = chat.error
     val listState = rememberLazyListState()
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -84,9 +122,9 @@ fun AgentScreen(repository: TaskRepository) {
             }
             if (isLoading) item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.height(20.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("Checking your tasks…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Thinking…", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -97,7 +135,7 @@ fun AgentScreen(repository: TaskRepository) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = input,
-                onValueChange = { if (it.length <= 2_000) input = it },
+                onValueChange = { if (it.length <= 2_000) chat.input = it },
                 modifier = Modifier.weight(1f),
                 enabled = !isLoading && service != null,
                 placeholder = { Text("Ask about your tasks…") },
@@ -105,28 +143,7 @@ fun AgentScreen(repository: TaskRepository) {
             )
             Button(
                 enabled = input.isNotBlank() && !isLoading && service != null,
-                onClick = {
-                    val prompt = input.trim()
-                    input = ""
-                    error = null
-                    messages.add(AgentMessage(prompt, true))
-                    isLoading = true
-                    scope.launch {
-                        try {
-                            messages.add(AgentMessage(service!!.sendMessage(prompt), false))
-                        } catch (timeout: AgentRequestTimeoutException) {
-                            error = timeout.message
-                        } catch (failure: AgentRequestFailureException) {
-                            error = failure.message ?: "The assistant request failed. Check your connection and try again."
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (failure: Exception) {
-                            error = "The assistant request failed. Check your connection and try again."
-                        } finally {
-                            isLoading = false
-                        }
-                    }
-                }
+                onClick = { chat.send(input.trim()) }
             ) { Text("Send") }
         }
     }
