@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "423485353528",
+    "project_id": "com-example-tasknest",
+    "storage_bucket": "com-example-tasknest.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:423485353528:android:e82700a7b9609792a740cd",
+        "android_client_info": {
+          "package_name": "com.example.tasknest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWuQ0KNx3KrFhE1KW5Lm5UHbBX0D09bdU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
