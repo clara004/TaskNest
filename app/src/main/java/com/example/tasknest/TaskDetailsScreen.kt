@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,6 +25,7 @@ fun TaskDetailsScreen(
     onShare: (TaskEntity) -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val tasks by repository.allTasks.collectAsState(
         initial = emptyList()
@@ -312,6 +314,19 @@ fun TaskDetailsScreen(
             }
 
         } else {
+
+            // Start Focus Timer button
+            FilledTonalButton(
+                onClick = {
+                    context.startActivity(PomodoroActivity.createIntent(context, currentTask))
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text("⏱ Start Focus Timer")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Edit button
             Button(

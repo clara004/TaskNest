@@ -94,7 +94,7 @@ class StatisticsActivity : AppCompatActivity() {
                 tvInsightMessage.text = when {
                     total == 0 ->
                         "You don't have any tasks logged yet. Add your courses and assignments on the dashboard to start tracking!"
-                    rate == 100 ->
+                    rate == 100 -> 
                         "Outstanding! Every single task is completed. Take a well-deserved break!"
                     highPriorityPending > 0 ->
                         "You have $highPriorityPending urgent high-priority task(s). Tackle those first for maximum impact! ⚡"

@@ -396,6 +396,22 @@ fun TaskNestDashboard(
                                 .background(MaterialTheme.colorScheme.onPrimary)
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    val dashboardContext = LocalContext.current
+                    Button(
+                        onClick = {
+                            dashboardContext.startActivity(PomodoroActivity.createIntent(dashboardContext))
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.onPrimary,
+                            contentColor = MaterialTheme.colorScheme.primary
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("⏱ Open Focus Timer", fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }

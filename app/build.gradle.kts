@@ -88,6 +88,9 @@ dependencies {
     implementation(libs.firebase.appcheck.playintegrity)
     implementation(libs.kotlinx.serialization.json)
 
+    debugImplementation("com.example.tasknest.tasknest_pomodoro:flutter_debug:1.0")
+    releaseImplementation("com.example.tasknest.tasknest_pomodoro:flutter_release:1.0")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

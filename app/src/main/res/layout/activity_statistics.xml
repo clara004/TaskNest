@@ -80,7 +80,7 @@
 
         </LinearLayout>
 
-        <!-- Overview Hero Banner (identical to Dashboard Welcome Card) -->
+        <!-- Overview Hero Banner -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

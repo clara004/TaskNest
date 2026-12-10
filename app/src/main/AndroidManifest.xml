@@ -28,6 +28,13 @@
             android:name=".StatisticsActivity"
             android:exported="false"
             android:label="Task Statistics" />
+        <activity
+            android:name=".PomodoroActivity"
+            android:exported="false"
+            android:label="Focus Timer"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
